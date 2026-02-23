@@ -1,0 +1,85 @@
+ScreenManager:
+    MenuScreen:
+    CreateScreen:
+
+<MenuScreen>:
+    name: "menu"
+    BoxLayout:
+        orientation: "vertical"
+        spacing: 10
+        padding: 20
+
+        Button:
+            text: "Создать пароль"
+            on_release:
+                root.manager.current = "create"
+
+        Button:
+            text: "Найти пароль"
+            # Добавим позже
+
+        Button:
+            text: "Обновить пароль"
+            # Добавим позже
+
+        Button:
+            text: "Удалить пароль"
+            # Добавим позже
+
+<CreateScreen>:
+    name: "create"
+    BoxLayout:
+        orientation: "vertical"
+        padding: 20
+        spacing: 10
+
+        TextInput:
+            id: service_input
+            hint_text: "Название сервиса"
+            multiline: False
+
+        TextInput:
+            id: length_input
+            hint_text: "Длина пароля"
+            input_filter: "int"
+            multiline: False
+
+        BoxLayout:
+            size_hint_y: None
+            height: "120dp"
+            spacing: 5
+
+            CheckBox:
+                id: lowercase
+                active: True
+            Label:
+                text: "строчные"
+
+            CheckBox:
+                id: uppercase
+            Label:
+                text: "ПРОПИСНЫЕ"
+
+            CheckBox:
+                id: digits
+            Label:
+                text: "цифры"
+
+            CheckBox:
+                id: specials
+            Label:
+                text: "спецсимволы"
+
+        Label:
+            id: output_label
+            text: ""
+
+        Button:
+            text: "Сохранить"
+            on_release:
+                root.generate_and_save()
+
+        Button:
+            text: "Назад"
+            on_release:
+                root.manager.current = "menu"
