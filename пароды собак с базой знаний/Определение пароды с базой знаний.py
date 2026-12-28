@@ -1,79 +1,90 @@
 import sqlite3
 
-conn = sqlite3.connect("dogs.db")
+conn = sqlite3.connect("diagnoses.db")
 cursor = conn.cursor()
 cursor.execute("""
-CREATE TABLE IF NOT EXISTS dogs (
+CREATE TABLE IF NOT EXISTS diagnoses (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    breed TEXT,
-    size TEXT,
-    wool TEXT,
-    color TEXT,
-    ears TEXT
+    disease TEXT,
+    symptom1 TEXT,
+    symptom2 TEXT,
+    symptom3 TEXT,
+    symptom4 TEXT
 )
 """)
 conn.commit()
-def add_dog():
-    breed = input('название породы').strip()
-    size= input('размер').strip().lower()
-    wool= input('шерсть').strip().lower()
-    color = input('окрас').strip().lower()
-    ears = input('уши').strip().lower()
+
+def add_diagnosis():
+    disease = input("Название диагноза: ").strip()
+    symptom1 = input("Температура: ").strip().lower()
+    symptom2 = input("Кашель: ").strip().lower()
+    symptom3 = input("Усталость: ").strip().lower()
+    symptom4 = input("Насморк: ").strip().lower()
 
     cursor.execute("""
-    INSERT INTO dogs (breed, size, wool, color, ears)
+    INSERT INTO diagnoses (disease, symptom1, symptom2, symptom3, symptom4)
     VALUES (?, ?, ?, ?, ?)
-    """, (breed, size, wool, color, ears))
+    """, (disease, symptom1, symptom2, symptom3, symptom4))
     conn.commit()
-    print('порода успешно добавлена')
+    print("Диагноз успешно добавлен")
 
-def show_dogs():
-    cursor.execute("SELECT * FROM dogs")
-    for dog in cursor.fetchall():
-        print(*dog, sep=" | ")
+def show_diagnoses():
+    cursor.execute("SELECT * FROM diagnoses")
+    for diagnosis in cursor.fetchall():
+        print(*diagnosis, sep=" | ")
 
-def find_dog():
-    size = input("Размер: ").strip().lower()
-    wool = input("Шерсть: ").strip().lower()
-    color = input("Окрас: ").strip().lower()
-    ears = input("Уши: ").strip().lower()
-    cursor.execute("SELECT * FROM dogs")
-    dogs = cursor.fetchall()
+def find_diagnosis():
+    print("Введите до 4 симптомов. Если симптомов меньше, оставьте поля пустыми.")
+    symptom1 = input("Температура: ").strip().lower()
+    symptom2 = input("Кашель: ").strip().lower()
+    symptom3 = input("Усталость: ").strip().lower()
+    symptom4 = input("Насморк: ").strip().lower()
+
+    cursor.execute("SELECT * FROM diagnoses")
+    diagnoses = cursor.fetchall()
+
     results = []
-    for dog in dogs:
+    for diagnosis in diagnoses:
         score = 0
-        if size and size== dog[2]:
-            score +=1
-        if wool and wool == dog[3]:
+
+        if symptom1 and symptom1 == diagnosis[2]:
             score += 1
-        if color and color == dog[4]:
+        if symptom2 and symptom2 == diagnosis[3]:
             score += 1
-        if ears and ears == dog[5]:
+        if symptom3 and symptom3 == diagnosis[4]:
             score += 1
-        if score>0:
-            results.append((dog[1],score))
+        if symptom4 and symptom4 == diagnosis[5]:
+            score += 1
+        if score > 0:
+            results.append((diagnosis[1], score))
+
     results.sort(key=lambda x: x[1], reverse=True)
+
     if results:
-        print("\nРезультаты поиска:")
-        for breed, score in results:
-            print(f"{breed} — совпадений: {score}")
+        print("\nВероятные диагнозы:")
+        for disease, score in results:
+            print(f"{disease} — совпадений: {score}")
     else:
         print("Совпадений не найдено.")
+
 while True:
-    print("\n=== Определение породы собаки ===")
-    print("1. Добавить породу")
-    print("2. Найти породу")
+    print("\n=== Подбор вероятных диагнозов ===")
+    print("1. Добавить диагноз")
+    print("2. Найти диагноз по симптомам")
     print("3. Показать базу знаний")
     print("0. Выход")
-    choice=input("выберите действие:")
+
+    choice = input("Выберите действие: ")
+
     if choice == "1":
-        add_dog()
+        add_diagnosis()
     elif choice == "2":
-        find_dog()
+        find_diagnosis()
     elif choice == "3":
-        show_dogs()
+        show_diagnoses()
     elif choice == "0":
         break
     else:
         print("Неверный выбор!")
+
 conn.close()
